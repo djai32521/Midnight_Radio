@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>한밤의 라디오 — 다이얼을 돌려 잡음 속 신호를 찾는 소리 탐색 게임</title>
+<meta name="description" content="비 오는 밤, 낡은 라디오의 다이얼을 돌려 잡음 속에 숨은 방송을 찾는 무료 소리 탐색 게임. 안테나와 거르개로 잡음을 걷어 내면 그림이 떠오릅니다. 소리를 꺼도 끝까지 할 수 있고 설치와 API 키가 필요 없습니다.">
+<link rel="canonical" href="https://djai32521.github.io/Midnight_Radio/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="한밤의 라디오 — 잡음 속에 숨은 신호를 찾는 게임">
+<meta property="og:description" content="다이얼을 돌리면 잡음이 걷히고 먼 곳의 방송이 또렷해집니다. 비 오는 밤 열 번의 야간 근무, 설치 없이 바로 플레이.">
+<meta property="og:url" content="https://djai32521.github.io/Midnight_Radio/">
+<meta property="og:image" content="https://djai32521.github.io/Midnight_Radio/og.png">
+<meta name="theme-color" content="#101a38">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23101a38'/><path d='M62 34L40 12' stroke='%23c4cbdc' stroke-width='5'/><rect x='10' y='34' width='80' height='50' rx='9' fill='%23e0623a'/><rect x='17' y='42' width='40' height='22' rx='3' fill='%23f6ead2'/><path d='M42 44v18' stroke='%231a2340' stroke-width='4'/><circle cx='73' cy='56' r='11' fill='%23f6ead2'/></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <button id="homeBtn" class="brand" data-i18n="appName">한밤의 라디오</button>
+  <div id="stat" hidden><b id="pName"></b><span class="clk"><small id="pNowL"></small><b id="pNow"></b></span><span class="clk" id="pGoalW"><small data-i18n="goal"></small><b id="pGoal"></b></span><span class="clk" id="batW" hidden><small data-i18n="battery"></small><b id="bat"></b></span></div>
+  <div class="tools"><span id="demoBadge" class="badge" hidden>DEMO</span><button id="soundBtn">🔊</button><input id="vol" type="range" min="0" max="100" aria-label="volume"><button id="langBtn" class="mo" aria-label="language">EN</button><button id="keyBtn" class="mo" data-i18n="apiKey">API 키</button></div>
+</header>
+<main id="menu">
+  <section class="hero">
+    <div class="copy"><h1 data-i18n="heroT"></h1><p data-i18n="heroD"></p><button id="startBtn" class="primary big"></button></div>
+    <div class="radio" id="heroRadio"><canvas id="hGlass" class="glass" aria-hidden="true"></canvas><canvas id="hBand" class="band" aria-hidden="true"></canvas><div class="hctl"><canvas id="hDial" class="dial" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100"></canvas><p id="hName" aria-live="polite"></p></div></div>
+  </section>
+  <section><h2 data-i18n="nights"></h2><div id="nights" class="nights"></div></section>
+  <section class="two"><div id="letterBox"></div><div id="endBox"></div></section>
+  <section><h2 data-i18n="dex"></h2><p class="sub" id="dexN"></p><div id="dex" class="dex"></div></section>
+  <section class="interp"><div><h2 data-i18n="aiT"></h2><p data-i18n="aiD"></p><button id="aiBtn" class="primary"></button></div><div id="aiCard"></div></section>
+  <p class="fict" data-i18n="fict"></p>
+</main>
+<section id="play" hidden>
+  <div class="radio">
+    <div class="screen"><canvas id="glass" class="glass" role="img"></canvas><p id="msg" role="status"></p></div>
+    <div class="strip"><p id="cap"></p><div id="meter" role="img"><i></i><b></b></div></div>
+    <canvas id="band" class="band" aria-hidden="true"></canvas>
+    <div class="ctl">
+      <div class="tuner"><button id="fineL" class="rb" aria-label="-0.1">−</button><canvas id="dial" class="dial" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100"></canvas><button id="fineR" class="rb" aria-label="+0.1">+</button></div>
+      <div id="antW"><canvas id="ant" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="359"></canvas><small data-i18n="antenna"></small></div>
+      <div class="sw"><div id="filtW" role="group"></div><button id="ampBtn" aria-pressed="false"></button><button id="shBtn"></button></div>
+    </div>
+  </div>
+  <aside class="desk">
+    <div id="note"></div>
+    <h3 id="ask"></h3>
+    <div id="tape"></div>
+    <div id="pad"></div>
+  </aside>
+</section>
+<div id="sheet" class="over" hidden></div>
+<aside id="ad-slot" hidden></aside>
+<footer><span data-i18n="foot"></span> <a href="https://github.com/djai32521/Midnight_Radio" target="_blank" rel="noopener">GitHub</a>
+</footer>
+<dialog id="keyDlg"><form method="dialog">
+  <h3 data-i18n="keyTitle"></h3><p data-i18n="keyHelp"></p>
+  <label>API Key<input id="keyIn" type="password" autocomplete="off"></label>
+  <label><span data-i18n="model"></span><select id="modelSel"><option value="gemini-4-neon" data-i18n="mNeon"></option><option value="gemini-4-carbon" data-i18n="mCarbon"></option><option value="gemini-helium" data-i18n="mHelium"></option><option value="custom" data-i18n="mCustom"></option></select></label>
+  <input id="modelIn" placeholder="gemini-…" hidden>
+  <div class="row"><button value="cancel" data-i18n="cancel"></button><button id="keySave" value="ok" class="primary" data-i18n="save"></button></div>
+</form></dialog>
+<div id="toast" role="status"></div>
+<script src="i18n.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
