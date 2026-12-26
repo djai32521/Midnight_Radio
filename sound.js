@@ -12,7 +12,7 @@ const VOWEL = [[800, 1250], [480, 1900], [480, 900], [320, 2300], [340, 780]];
 const wave = (ctx, inst) => { const N = 256, H = 24, re = new Float32Array(H), im = new Float32Array(H); for (let h = 1; h < H; h++) for (let i = 0; i < N; i++) { const v = shape(inst, i / N), w = (2 * Math.PI * h * i) / N; re[h] += (v * Math.cos(w) * 2) / N; im[h] += (v * Math.sin(w) * 2) / N; } return ctx.createPeriodicWave(re, im, { disableNormalization: true }); };
 export function build(ctx, out) {
   const G = (v, to) => { const g = ctx.createGain(); g.gain.value = v; g.connect(to); return g; }, F = (type, f, q, to) => { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.connect(to); return b; };
-  const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -16; lim.ratio.value = 12; lim.attack.value = 0.003; lim.release.value = 0.2; lim.connect(out);
+  const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -16; lim.ratio.value = 12; lim.attack.value = 0.003; lim.release.value = 0.2; const mk = ctx.createGain(); mk.gain.value = 1.7; lim.connect(mk); mk.connect(out);
   const n = { ctx, lim, inst: [], waves: {} }, buf = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate), d = buf.getChannelData(0); let a = 9; for (let i = 0; i < d.length; i++) { a = (a * 16807) % 2147483647; d[i] = (a / 2147483647) * 2 - 1; } n.buf = buf;
   const src = (to, off) => { const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.connect(to); s.start(0, off); };
   n.noise = G(0, lim); n.nf = F("bandpass", 1500, 0.45, n.noise); src(n.nf, 0); n.rain = G(0, lim); src(F("lowpass", 620, 0.3, n.rain), 1.7);
